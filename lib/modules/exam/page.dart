@@ -47,13 +47,46 @@ class ExamPage extends StatelessWidget {
                             ListView.builder(
                               shrinkWrap: true,
                               itemCount: exam.disciplines?.length ?? 1,
-                              itemBuilder: (context, index) =>
-                                  DisciplineItemWidget(disciplineTitle: exam.disciplines![index].label!),
+                              itemBuilder: (context, index) {
+                                final discipline = exam.disciplines![index];
+                                return DisciplineItemWidget(
+                                  disciplineTitle: discipline.label!,
+                                  onTap: () async {
+                                    final disciplineValue = discipline.value;
+                                    if (disciplineValue == null) return;
+
+                                    var firstQuestionIndex = 1;
+                                    for (final question
+                                        in exam.questions ?? []) {
+                                      if (question.discipline ==
+                                          disciplineValue) {
+                                        firstQuestionIndex =
+                                            question.index ?? 1;
+                                        break;
+                                      }
+                                    }
+
+                                    await context.pushNamed(
+                                      AppRoutes.questions,
+                                      pathParameters: {
+                                        'year': exam.year.toString(),
+                                      },
+                                      queryParameters: {
+                                        'discipline': disciplineValue,
+                                        'offset':
+                                            (firstQuestionIndex - 1).toString(),
+                                      },
+                                    );
+                                  },
+                                );
+                              },
                             ),
                             DefaultButton(
                                 callback: () async => await context.pushNamed(
                                       AppRoutes.questions,
-                                      extra: exam.year.toString(),
+                                      pathParameters: {
+                                        'year': exam.year.toString(),
+                                      },
                                     ),
                                 text: 'IR PARA QUESTÕES')
                           ],

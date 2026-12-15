@@ -30,10 +30,10 @@ class MyGoRouterDelegate {
         },
         routes: <RouteBase>[
           GoRoute(
-            path: AppRoutes.exam.rpath,
+            path: '${AppRoutes.exam}/:year',
             name: AppRoutes.exam,
             pageBuilder: (_, state) {
-              final year = state.extra as String;
+              final year = state.pathParameters['year']!;
               print(state.fullPath);
               return CustomSlideTransition(
                 from: SlideFrom.right,
@@ -45,16 +45,24 @@ class MyGoRouterDelegate {
             },
             routes: <RouteBase>[
               GoRoute(
-                path: AppRoutes.questions.rpath,
+                path: AppRoutes.questions,
                 name: AppRoutes.questions,
                 pageBuilder: (_, state) {
-                  final year = state.extra as String;
+                  final year = state.pathParameters['year']!;
+                  final discipline = state.uri.queryParameters['discipline'];
+                  final initialOffset =
+                      int.tryParse(state.uri.queryParameters['offset'] ?? '') ??
+                          0;
                   print(state.fullPath);
                   return CustomSlideTransition(
                     from: SlideFrom.right,
                     child: ChangeNotifierProvider<QuestionsController>(
-                      create: (context) => QuestionsController(),
-                      child: QuestionsPage(year: year),
+                      create: (context) =>
+                          QuestionsController(initialOffset: initialOffset),
+                      child: QuestionsPage(
+                        year: year,
+                        discipline: discipline,
+                      ),
                     ),
                   );
                 },

@@ -4,15 +4,14 @@ class DisciplineItemWidget extends Card {
   const DisciplineItemWidget({
     super.key,
     required this.disciplineTitle,
+    required this.onTap,
   });
   final String disciplineTitle;
+  final VoidCallback onTap;
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Filtro de disciplinas ainda não disponível')));
-      },
+      onTap: onTap,
       child: Card(
         child: Padding(
           padding: const EdgeInsets.all(16.0),

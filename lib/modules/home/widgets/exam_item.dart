@@ -12,7 +12,10 @@ class ExamItemWidget extends Card {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () async => await context.pushNamed(AppRoutes.exam, extra: exam.year.toString()),
+      onTap: () async => await context.pushNamed(
+        AppRoutes.exam,
+        pathParameters: {'year': exam.year.toString()},
+      ),
       child: Card(
         child: Padding(
           padding: const EdgeInsets.all(8.0),

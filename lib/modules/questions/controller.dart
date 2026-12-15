@@ -7,37 +7,66 @@ import 'package:questoes_enem/services/setup_locator.dart';
 
 class QuestionsController with ChangeNotifier {
   final QuestionsRepository repository;
-  QuestionsController() : repository = getIt<QuestionsRepository>();
-  ValueNotifier<List<Question>> allQuestions = ValueNotifier(<Question>[]);
-  ValueNotifier<Questions> filteredQuestions = ValueNotifier(Questions());
-  ValueNotifier<int> offset = ValueNotifier(0);
-  ValueNotifier<bool> isLoading = ValueNotifier(false);
-  ScrollController scrollController = ScrollController();
+  QuestionsController({int initialOffset = 0})
+      : repository = getIt<QuestionsRepository>(),
+        offset = ValueNotifier(initialOffset);
+  final ValueNotifier<List<Question>> allQuestions =
+      ValueNotifier(<Question>[]);
+  final ValueNotifier<int> offset;
+  final ValueNotifier<bool> isLoading = ValueNotifier(false);
+  final ValueNotifier<AppError?> loadError = ValueNotifier(null);
+  final ScrollController scrollController = ScrollController();
+  bool hasMore = true;
 
-  void addScrollListener(String year) async {
+  void addScrollListener(String year) {
     scrollController.addListener(() async {
-      if (scrollController.position.pixels == scrollController.position.maxScrollExtent && !isLoading.value) {
-        // Quando chega ao final da lista, carrega mais dados
-        isLoading.value = true;
-        notifyListeners();
-        await fetchQuestions(year);
-        isLoading.value = false;
-        notifyListeners();
+      if (scrollController.position.pixels >=
+              scrollController.position.maxScrollExtent &&
+          hasMore &&
+          !isLoading.value) {
+        await loadNextPage(year);
       }
     });
   }
 
-  Future<Either<AppError, Questions>> fetchQuestions(year) async {
-    final Either<AppError, Questions> result = await repository.fetchQuestions(year, offset: offset.value);
-    result.fold((AppError error) {}, (Questions questions) {
-      allQuestions.value.addAll(questions.questions!);
+  Future<void> loadNextPage(String year) async {
+    if (isLoading.value || !hasMore) return;
 
+    isLoading.value = true;
+    try {
+      await fetchQuestions(year);
+    } finally {
+      isLoading.value = false;
+      notifyListeners();
+    }
+  }
+
+  Future<Either<AppError, Questions>> fetchQuestions(String year) async {
+    final Either<AppError, Questions> result =
+        await repository.fetchQuestions(year, offset: offset.value);
+    result.fold((AppError error) {
+      loadError.value = error;
       allQuestions.notifyListeners();
-      offset.value = questions.questions == null ? 0 : offset.value + questions.questions!.length + 1;
+    }, (Questions questions) {
+      loadError.value = null;
+      final pageQuestions = questions.questions ?? <Question>[];
+      final existingKeys = allQuestions.value.map(_questionKey).toSet();
+      allQuestions.value = [
+        ...allQuestions.value,
+        ...pageQuestions.where(
+          (question) => existingKeys.add(_questionKey(question)),
+        ),
+      ];
+      allQuestions.notifyListeners();
+      offset.value += questions.metadata?.limit ?? pageQuestions.length;
+      hasMore = questions.metadata?.hasMore ?? pageQuestions.isNotEmpty;
       notifyListeners();
     });
     return result;
   }
+
+  String _questionKey(Question question) =>
+      '${question.index}:${question.discipline}:${question.language}';
 
   @override
   void dispose() {

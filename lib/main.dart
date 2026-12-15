@@ -14,9 +14,13 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
-      title: 'Questões do Enem enem.dev',
+      title: 'Visual Física - Questões ENEM',
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFF145DA0),
+          primary: const Color(0xFF145DA0),
+          secondary: const Color(0xFFFF7A00),
+        ),
         useMaterial3: true,
       ),
       routerConfig: MyGoRouterDelegate.router,

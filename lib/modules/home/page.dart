@@ -14,6 +14,14 @@ class HomePage extends StatelessWidget {
       body: SafeArea(
         child: Column(
           children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8.0),
+              child: Image.asset(
+                'assets/images/visual_fisica_logo.png',
+                height: 112,
+                fit: BoxFit.contain,
+              ),
+            ),
             FutureBuilder(
               future: context.read<HomeController>().fetchExams(),
               builder: (context, snapshot) {
