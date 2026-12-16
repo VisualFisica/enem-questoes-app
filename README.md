@@ -28,8 +28,9 @@ After the first successful deployment, embed it using this URL:
 ## Publishing with GitHub Pages
 
 The workflow at `.github/workflows/deploy-pages.yml` builds and publishes the
-web app whenever code is pushed to `main` or `master`. In the repository,
-select **Settings > Pages > Build and deployment > Source > GitHub Actions**.
+web app whenever code is pushed to `main` or `master` and enables Pages
+automatically. If repository settings prevent that, select
+**Settings > Pages > Build and deployment > Source > GitHub Actions**.
 The first successful workflow run will publish the app at
 `https://OWNER.github.io/REPOSITORY/`.
 
